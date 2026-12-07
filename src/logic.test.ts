@@ -3,6 +3,7 @@ import { addEvent, type LogItem } from './activity'
 import { pickModel, type AiEvent } from './ai'
 import { editApplication, isStale, newApplication, setStatus, stats } from './logic'
 import { JOB_SITES, parseListings, scoutPrompt } from './scout'
+import { analysisPrompt, parseGrade, parseQuestions, plain, planPrompt, questionsPrompt } from './roles'
 import { parseApps } from './storage'
 
 const T0 = new Date('2026-01-01T00:00:00Z')
@@ -68,5 +69,23 @@ describe('ai scout', () => {
     expect(log.map((l) => l.kind)).toEqual(['model', 'thought', 'search', 'readfail', 'done'])
     expect(log[1].text).toBe('Plan look at InternTH')
     expect(log[4].text).toContain('12 วิ')
+  })
+})
+
+describe('ai roles', () => {
+  const a = { ...app(), position: 'Flutter Intern', notes: 'สัมภาษณ์ 12 ม.ค.' }
+  it('feeds skills, analysis and notes into the prompts', () => {
+    expect(analysisPrompt(a, 'Flutter')).toContain('สกิลของผู้สมัคร: Flutter')
+    expect(questionsPrompt({ ...a, analysis: 'ทำแอปธนาคาร' }, '')).toContain('ทำแอปธนาคาร')
+    const plan = planPrompt([a, setStatus(app(), 'rejected', T0)], '', 'ว่างเย็น', days(20))
+    expect(plan).toContain('สัมภาษณ์ 12 ม.ค.')
+    expect(plan).toContain('เงียบเกิน 14 วัน')
+    expect(plan.match(/\| สมัครแล้ว/g)).toHaveLength(1) // rejected one left out
+  })
+  it('checks questions and grades from the AI', () => {
+    expect(parseQuestions('```json\n[{"q":"แนะนำตัว","type":"ทั่วไป"},{"type":"x"}]\n```')).toEqual([{ q: 'แนะนำตัว', type: 'ทั่วไป', tip: '' }])
+    expect(parseGrade('{"score": 14, "good": "ชัด"}')).toMatchObject({ score: 10, good: 'ชัด', improve: '' })
+    expect(() => parseGrade('{"good":"x"}')).toThrow()
+    expect(plain('## หัวข้อ\n**ตัวหนา**')).toBe('หัวข้อ\nตัวหนา')
   })
 })

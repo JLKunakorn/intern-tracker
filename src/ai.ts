@@ -173,12 +173,10 @@ export async function ask(
   return { text, sources: [...sources.values()] }
 }
 
-/** Pulls the first JSON array out of a model reply (it may wrap it in ```json fences or prose). */
-export function extractJsonArray(text: string): unknown[] {
-  const start = text.indexOf('[')
-  const end = text.lastIndexOf(']')
-  if (start < 0 || end <= start) throw new Error('Gemini ไม่ได้ตอบเป็นรายการ ลองใหม่อีกครั้ง')
-  const data: unknown = JSON.parse(text.slice(start, end + 1))
-  if (!Array.isArray(data)) throw new Error('Gemini ตอบผิดรูปแบบ')
-  return data
+/** Pulls the first JSON array or object out of a model reply (it may wrap it in ```json fences or prose). */
+export function extractJson(text: string, open: '[' | '{'): unknown {
+  const start = text.indexOf(open)
+  const end = text.lastIndexOf(open === '[' ? ']' : '}')
+  if (start < 0 || end <= start) throw new Error('Gemini ตอบผิดรูปแบบ ลองใหม่อีกครั้ง')
+  return JSON.parse(text.slice(start, end + 1))
 }

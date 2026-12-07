@@ -1,5 +1,5 @@
 import { useEffect, useState, type ChangeEvent } from 'react'
-import AiPanel from './AiPanel'
+import AiPanel, { Analysis } from './AiPanel'
 import Icon from './Icon'
 import { demoApps } from './demo'
 import { editApplication, isStale, newApplication, setStatus, stats, type Draft } from './logic'
@@ -126,6 +126,7 @@ export default function App() {
           onSave={save}
           onDelete={editing !== 'new' ? () => remove(editing.id) : undefined}
           onClose={() => setEditing(null)}
+          onAnalysis={(text) => editing !== 'new' && setApps((list) => list.map((a) => (a.id === editing.id ? { ...a, analysis: text } : a)))}
         />
       )}
     </div>
@@ -194,8 +195,11 @@ function Board({ apps, onMove, onOpen }: { apps: Application[]; onMove: (id: str
   )
 }
 
-function AppForm({ initial, onSave, onDelete, onClose }: { initial: Application | null; onSave: (d: Draft) => void; onDelete?: () => void; onClose: () => void }) {
-  const [d, setD] = useState<Draft>(initial ?? EMPTY)
+function AppForm({ initial, onSave, onDelete, onClose, onAnalysis }: { initial: Application | null; onSave: (d: Draft) => void; onDelete?: () => void; onClose: () => void; onAnalysis: (text: string) => void }) {
+  // Copy only the editable fields, so saving cannot overwrite history or a fresh AI analysis.
+  const [d, setD] = useState<Draft>(() =>
+    initial ? { company: initial.company, position: initial.position, url: initial.url, appliedAt: initial.appliedAt, status: initial.status, notes: initial.notes } : EMPTY,
+  )
   const field = (k: keyof Draft) => ({
     value: d[k],
     onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setD({ ...d, [k]: e.target.value }),
@@ -224,6 +228,7 @@ function AppForm({ initial, onSave, onDelete, onClose }: { initial: Application 
         </div>
         <label>โน้ต<textarea rows={3} {...field('notes')} /></label>
         {/^https?:\/\//.test(d.url) && <a href={d.url} target="_blank" rel="noreferrer">เปิดประกาศงาน <Icon name="external" /></a>}
+        {initial && <Analysis app={initial} onDone={onAnalysis} />}
         {initial && (
           <details>
             <summary>ประวัติสถานะ</summary>

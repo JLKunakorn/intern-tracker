@@ -33,6 +33,7 @@ export function parseApps(json: string): Application[] {
       appliedAt: String(a.appliedAt ?? ''),
       status: a.status!,
       notes: String(a.notes ?? ''),
+      analysis: typeof a.analysis === 'string' ? a.analysis : undefined,
       updatedAt: String(a.updatedAt ?? new Date().toISOString()),
       history: Array.isArray(a.history) && a.history.length ? a.history : [{ from: null, to: a.status!, at: String(a.updatedAt ?? new Date().toISOString()) }],
     }
@@ -43,3 +44,7 @@ export function parseApps(json: string): Application[] {
 export function clearAllData(): void {
   for (const k of Object.keys(localStorage)) if (k.startsWith('intern-tracker:')) localStorage.removeItem(k)
 }
+
+const SKILLS_KEY = 'intern-tracker:skills'
+export const loadSkills = () => localStorage.getItem(SKILLS_KEY) ?? ''
+export const saveSkills = (s: string) => localStorage.setItem(SKILLS_KEY, s)

@@ -20,6 +20,10 @@ No account and no server: your data stays in your browser.
 - **Internship scout:** enter a field, area and period. Gemini searches Google for openings on [InternTH](https://internth.com), [ฝึกงาน.com](https://xn--12cas3c2av3m3a0g7c.com) and [JobsDB](https://th.jobsdb.com), and returns cards you can add to the board with one click.
 - **Live activity log:** see what the AI is doing as it works: the model, its thinking, each Google search, each page it reads, time and tokens used.
 - The assistant role forbids inventing companies or links; results without a real link are dropped, and the pages Gemini found are listed so you can check.
+- **Company analysis:** open a card and press *Analyze*: business, tech stack, the team for this role, fit with your skills (x/10) and sources. Saved on the card.
+- **Interview coach:** pick a company from the board to get 6 tailored questions; type an answer and get a score, what was good, what to improve and a better sample answer.
+- **Planner:** a 7-day plan from your open applications, notes (put interview dates and deadlines there) and free time.
+- **My skills:** one text box every assistant uses.
 
 ## Privacy
 
@@ -41,6 +45,7 @@ Browser (React)
 | [`src/storage.ts`](src/storage.ts) | Save, load and validate imported data |
 | [`src/ai.ts`](src/ai.ts) | Gemini calls: model choice, streaming, search sources |
 | [`src/scout.ts`](src/scout.ts) | The scout's role, prompt, and checks on what the AI returns |
+| [`src/roles.ts`](src/roles.ts) | Analyst, coach and planner roles, prompts and answer checks |
 | [`src/activity.ts`](src/activity.ts) | Turns the AI stream into the activity log |
 
 Unit tests: [`src/logic.test.ts`](src/logic.test.ts).
@@ -58,9 +63,8 @@ Every push to `main` is tested, built and published to GitHub Pages by [`.github
 
 ## Roadmap
 
-- Company analysis: research a company from its card (business, tech stack, fit with your skills)
-- Interview coach: practice questions for a specific company and position, with feedback
-- Planner: weekly plan from deadlines and interview dates
+- Export the weekly plan to a calendar
+- Voice practice for the interview coach
 
 ## Built with
 

@@ -26,4 +26,6 @@ export interface Application {
   notes: string
   updatedAt: string // ISO date-time of the last change
   history: StatusChange[]
+  /** Company analysis from the AI, kept so the interview coach can use it. */
+  analysis?: string
 }

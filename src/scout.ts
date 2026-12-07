@@ -1,4 +1,4 @@
-import { extractJsonArray } from './ai'
+import { extractJson } from './ai'
 
 export const JOB_SITES = [
   { name: 'InternTH', domain: 'internth.com' },
@@ -47,7 +47,9 @@ ${searches.map((s) => `- ${s}`).join('\n')}
 export function parseListings(text: string): Listing[] {
   const str = (v: unknown, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
   const seen = new Set<string>()
-  return extractJsonArray(text)
+  const rows = extractJson(text, '[')
+  if (!Array.isArray(rows)) throw new Error('Gemini ตอบผิดรูปแบบ')
+  return rows
     .map((x) => {
       const r = (x ?? {}) as Record<string, unknown>
       return {
